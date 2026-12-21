@@ -1,4 +1,4 @@
-const CACHE = 'anatomi-cevrimdisi-v25';
+const CACHE = 'anatomi-cevrimdisi-v26';
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./index.html','./alan.js','./alan.css','./veri.js','./manifest.webmanifest','./ikon-192.png','./ikon-512.png','./ikon-180.png']).catch(() => {}))); });
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
