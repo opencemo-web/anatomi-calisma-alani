@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Anatomi">
-<meta name="theme-color" content="#05080f">
+<meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="alan.css">
 <style>
 html,body{margin:0;padding:0;background:#05080f;overscroll-behavior:none}
@@ -41,7 +41,7 @@ html,body{height:100dvh;overflow:hidden}
 
 (function(){
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function(){});
-  var CACHE = 'anatomi-cevrimdisi-v23';
+  var CACHE = 'anatomi-cevrimdisi-v24';
   var root = document.getElementById('cevrimdisi');
   if (!root || !('caches' in window)) return;
   root.innerHTML = '<button id="cdBtn" type="button"></button><div id="cdPanel" hidden>' +
@@ -52,7 +52,7 @@ html,body{height:100dvh;overflow:hidden}
   var btn=document.getElementById('cdBtn'), panel=document.getElementById('cdPanel'),
       dol=document.getElementById('cdDol'), durum=document.getElementById('cdDurum'),
       baslik=document.getElementById('cdBaslik'), duraklat=document.getElementById('cdDuraklat');
-  var hazir = localStorage.getItem('anatomi-cevrimdisi-hazir-v23')==='1';
+  var hazir = localStorage.getItem('anatomi-cevrimdisi-hazir-v24')==='1';
   btn.textContent = '⬇ İndir ve Cihaza Kaydet'; if (hazir) root.style.display='none';
   // Açılış süresi ölçümü: ilk/sonraki/çevrimdışı ayrı kaydedilir,
   // panelde görünür; kaynak hazır değilse uygulama yine açılır.
@@ -112,7 +112,7 @@ html,body{height:100dvh;overflow:hidden}
       }
       await Promise.all([worker(),worker(),worker(),worker()]);
       if (missing.length === 0 && doneCount === files.length) {
-        localStorage.setItem('anatomi-cevrimdisi-hazir-v23','1');
+        localStorage.setItem('anatomi-cevrimdisi-hazir-v24','1');
         baslik.textContent='Tamamlandı ✓';
         durum.textContent='Çevrimdışı kullanım için gerekli dosyalar hazır ('+mb(total)+' MB). İnternet olmadan da açılır.';
         dol.style.width='100%'; setTimeout(function(){ root.style.display='none'; }, 2500);
