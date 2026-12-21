@@ -8,11 +8,23 @@ self.addEventListener('fetch', (e) => {
   const isCore = CORE.test(url.pathname) || e.request.mode === 'navigate';
   e.respondWith(caches.open(CACHE).then(async (c) => {
     const hit = await c.match(e.request, { ignoreSearch: true });
-    if (hit && isCore) {
-      // Cekirdek dosyalar: once onbellekten aninda ac, arka planda guncelle.
-      // Boylece yayinlanan hiz/duzeltme, cevrimdisi indirme silinmeden cihaza ulasir.
-      e.waitUntil(fetch(e.request).then((res) => { if (res.ok) return c.put(e.request, res.clone()); }).catch(() => {}));
-      return hit;
+    if (isCore) {
+      // Cekirdek dosyalar: agdan oncelikli (2,5 sn zaman asimi), yoksa onbellek.
+      // Boylece yeni surum ilk acilista gelir; cevrimdisi indirme silinmez
+      // (onbellek adi ayni kalir, sayfa/modeller cache-first devam eder).
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 2500);
+        const res = await fetch(e.request, { signal: ctrl.signal, cache: 'no-cache' });
+        clearTimeout(t);
+        if (res.ok) { c.put(e.request, res.clone()); return res; }
+        if (hit) return hit;
+        return res;
+      } catch (err) {
+        if (hit) return hit;
+        if (e.request.mode === 'navigate') { const idx = await c.match('./index.html'); if (idx) return idx; }
+        throw err;
+      }
     }
     if (hit) return hit;
     try { const res = await fetch(e.request); if (res.ok) c.put(e.request, res.clone()); return res; }

@@ -25,6 +25,8 @@
   var beklenenBitis = 0;
   var sonOgretmenSeq = null;  // uygulanan son ogretmen durumu kimligi
   var ilkOkuma = true;
+  var sonNabiz = 0;           // ogrenci nabiz yazimi (10 sn)
+  var sonOgretmenDurum = null;
   var yazmaSuruyor = false, yazilacak = null;
 
   function rpc(ad, govde) {
@@ -74,7 +76,10 @@
         ogrenciYaz(d, 'ogrenci-katildi');
         return;
       }
-      if (ayni(d, sonBilinen)) return;
+      if (ayni(d, sonBilinen)) {
+        if (Date.now() - sonNabiz > 10000) { sonNabiz = Date.now(); ogrenciYaz(d, 'ogrenci-nabiz'); }
+        return;
+      }
       var onceki = sonBilinen;
       sonBilinen = d;
       if (beklenen && Date.now() < beklenenBitis && ayni(d, beklenen)) return; // yanki
@@ -101,7 +106,20 @@
     rpc('ders_durumu_oku', { p_oda: ogretmenSatiri }).then(function (d) {
       if (!d || typeof d !== 'object') return;
       var kimlik = d.seq != null ? String(d.seq) : (d.ts != null ? String(d.ts) : null);
-      if (kimlik === null || kimlik === sonOgretmenSeq) { ilkOkuma = false; return; }
+      if (kimlik === null) { ilkOkuma = false; return; }
+      if (kimlik === sonOgretmenSeq) {
+        // Taze ogretmen durumu ekranda degilse tekrar uygula (acilis yarisini
+        // ve arka planda uyuyan zamanlayicilari telafi eder). 2 dk sonra
+        // ogrencinin kendi sayfasiyla savasmaz.
+        ilkOkuma = false;
+        if (d.ts && Date.now() - Number(d.ts) < 2 * 60 * 1000 && !d.term && d.pdf && d.page) {
+          durumOku().then(function (s) {
+            if (s && (String(s.pdf) !== String(d.pdf) || Number(s.page) !== Number(d.page))) ogretmenUygula(d);
+          });
+        }
+        return;
+      }
+      sonOgretmenDurum = d;
       var oncekiSeq = sonOgretmenSeq;
       sonOgretmenSeq = kimlik;
       if (ilkOkuma) {
@@ -116,6 +134,11 @@
   }
 
   window.setInterval(function () { ogretmenYokla(); ogrenciYokla(); }, YOKLAMA_MS);
+  // iOS arka planda zamanlayicilari uyutur; one donunce hemen yokla.
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { ogretmenYokla(); ogrenciYokla(); }
+  });
+  window.addEventListener('focus', function () { ogretmenYokla(); ogrenciYokla(); });
   ogretmenYokla();
   ogrenciYokla();
 })();

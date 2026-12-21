@@ -1,9 +1,9 @@
 {
  "app": "Anatomi Ders Alanı Canlı",
- "packageVersion": "v29-canli-ders",
- "exportedAt": "2026-12-21T19:44:56.451Z",
+ "packageVersion": "v30-canli-ders-duzeltme",
+ "exportedAt": "2026-12-21T12:10:56.202925Z",
  "fileCount": 606,
- "totalBytes": 120204091,
+ "totalBytes": 120205558,
  "counts": {
   "pdf": 5,
   "sayfa": 579,
@@ -17,6 +17,14 @@
    "bytes": 0
   },
   {
+   "name": "OKU-BENI.txt",
+   "bytes": 2584
+  },
+  {
+   "name": "README.md",
+   "bytes": 2714
+  },
+  {
    "name": "alan.css",
    "bytes": 164647
   },
@@ -26,7 +34,7 @@
   },
   {
    "name": "canli-ders.js",
-   "bytes": 4583
+   "bytes": 5645
   },
   {
    "name": "fontlar/caveat-latin-ext.woff2",
@@ -38,7 +46,7 @@
   },
   {
    "name": "icindekiler.json",
-   "bytes": 37037
+   "bytes": 36991
   },
   {
    "name": "ikon-180.png",
@@ -85,10 +93,6 @@
    "bytes": 7639896
   },
   {
-   "name": "OKU-BENI.txt",
-   "bytes": 2584
-  },
-  {
    "name": "pdf/03-Apendikuler-Iskelet.pdf",
    "bytes": 3528234
   },
@@ -107,10 +111,6 @@
   {
    "name": "pdf/07-Alt-Ekstremite-Kaslari.pdf",
    "bytes": 3373712
-  },
-  {
-   "name": "README.md",
-   "bytes": 2714
   },
   {
    "name": "sayfalar/03-01.jpg",
@@ -2430,7 +2430,7 @@
   },
   {
    "name": "sw.js",
-   "bytes": 1577
+   "bytes": 2028
   },
   {
    "name": "veri.js",
