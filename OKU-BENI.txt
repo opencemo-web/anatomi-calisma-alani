@@ -1,0 +1,53 @@
+ANATOMİ DERS ALANI
+Paket tarihi: 21 Aralık 2026 06:27
+
+Bu paket, Anatomi Ders Alanı'nın güncel hâlinin aynısıdır:
+PDF sayfası ve 3D model birlikte, PDF terimine dokununca yapı
+3D'de turkuaz (alt bölgede ana kemik kırmızı), 3D'den seçince
+PDF'deki terim vurgulanır; altta çark gibi kayan küçük sayfa
+görünümleri, şeffaf geri/ileri butonları ve PDF menüsü, seçili
+tek terimin Latince adı ile Türkçe karşılığı üstte tek yerde.
+Aktif kişi sayacı, sözlük ve notlar yoktur; kişisel
+ilerleme, yanlış ve not verisi pakette bulunmaz.
+
+İÇİNDEKİLER
+- index.html   : Site.
+- alan.js      : Ders alanının arayüzü (PDF + 3D + terim seçimi).
+- alan.css     : Ders alanının görünümü.
+- veri.js      : Sayfa, terim koordinatı ve 3D seçim verisi.
+- sayfalar/    : 579 slaytın tamamı (03 Apendiküler İskelet,
+                 04 Systema Articulare, 05 Systema Musculare,
+                 06 Boyun Kasları, 07 Alt Ekstremite Kasları).
+- modeller/    : 4 adet 3D model: iskelet, kaslar, baş-boyun, atlas.
+- pdf/         : 5 orijinal ders PDF'i (579 sayfa).
+- fontlar/     : El yazısı fontu.
+- lisanslar.txt: Model/font atıf ve lisansları.
+- model-kimlik.json : Model kaydı ve 3D eşleştirme tanımları.
+- icindekiler.json  : Paketteki her dosya ve boyutu.
+- README.md    : GitHub'da yayınlama adımları.
+- .nojekyll    : GitHub Pages'in dosyaları aynen sunmasını sağlar.
+
+GITHUB'DA YAYINLAMA
+Adımlar README.md dosyasında. Özet: ZIP'i çıkar, dosyaları bir
+GitHub deposunun köküne gönder, Settings > Pages'ten main
+dalını ve kök klasörü seç. 06 PDF'i yaklaşık 35 MB olduğu için
+tarayıcıdan sürükleyip bırakma (25 MB sınırı) yerine git ile
+gönder. Site bir HTTP adresinden açılmalıdır (GitHub Pages
+gibi); tarayıcı, dosyadan doğrudan açılışta 3D model
+dosyalarını okutmaz.
+
+ANA EKRANA EKLEME (iPHONE)
+Safari'de siteyi aç, Paylaş düğmesine dokun, 'Ana Ekrana Ekle'
+seç. Uygulama bağımsız açılır. İlk açılışta 'İndir ve Cihaza
+Kaydet'e dokun; bütün sayfalar ve modeller cihaza iner,
+tamamlanınca düğme kaybolur ve uygulama internetsiz de açılır.
+
+KAYNAK VE LİSANSLAR
+- Slaytlar: Cemal'in ders sunumları.
+- iskelet.glb, kaslar.glb: BodyParts3D, © The Database Center for
+  Life Science, CC BY 4.0 (human-autonomy üzerinden).
+- atlas.glb: open-anatomy-3d, CC BY 4.0 (BodyParts3D CC BY 4.0,
+  HRA/HuBMAP CC BY 4.0 ve MakeHuman CC0 içerir).
+- bas-boyun.glb: Z-Anatomy, CC BY-SA 4.0; BodyParts3D
+  CC-BY-SA 2.1 Japan.
+- Caveat yazı tipi: SIL Open Font License.

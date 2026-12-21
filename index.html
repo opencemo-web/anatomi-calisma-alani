@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anatomi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Anatomi">
+<meta name="theme-color" content="#05080f">
+<link rel="stylesheet" href="alan.css">
+<style>
+html,body{margin:0;padding:0;background:#05080f;overscroll-behavior:none}
+#kok{height:100dvh}
+:root{--pdf-dock-h:calc(148px + env(safe-area-inset-bottom,0px))}
+.pdf-controls{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+#cevrimdisi{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:41;font-family:system-ui,-apple-system,sans-serif}
+#cdBtn{min-height:40px;padding:0 16px;border-radius:999px;border:.5px solid rgba(45,212,191,.55);background:rgba(8,47,46,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#5eead4;font-size:14.5px;font-weight:700;box-shadow:0 8px 24px rgba(4,8,20,.35)}
+#cdPanel{margin-top:8px;width:min(320px,calc(100vw - 24px));padding:14px;border-radius:18px;border:.5px solid rgba(255,255,255,.2);background:rgba(13,21,38,.92);color:#eef3ff;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#cdBaslik{font-size:16px;font-weight:700}
+#cdBar{margin-top:10px;height:8px;border-radius:999px;background:#111c33;overflow:hidden}
+#cdDol{height:100%;width:0;border-radius:999px;background:#14b8a6;transition:width .3s}
+#cdDurum{margin-top:8px;font-size:13.5px;line-height:1.45;color:#93a5c4;font-variant-numeric:tabular-nums}
+#cdDugmeler{display:flex;gap:8px;margin-top:12px}
+#cdDugmeler button{flex:1;min-height:42px;border-radius:12px;border:1px solid #22345c;background:#111c33;color:#eef3ff;font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="kok"></div>
+<div id="cevrimdisi"></div>
+<script src="veri.js"></script>
+<script src="alan.js"></script>
+<script>
+
+(function(){
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function(){});
+  var CACHE = 'anatomi-cevrimdisi-v22';
+  var root = document.getElementById('cevrimdisi');
+  if (!root || !('caches' in window)) return;
+  root.innerHTML = '<button id="cdBtn" type="button"></button><div id="cdPanel" hidden>' +
+    '<div id="cdBaslik">Cihaza kaydediliyor</div><div id="cdBar"><div id="cdDol"></div></div>' +
+    '<div id="cdDurum"></div><div id="cdDugmeler">' +
+    '<button id="cdDuraklat" type="button">Duraklat</button>' +
+    '<button id="cdKapat" type="button">Kapat</button></div></div>';
+  var btn=document.getElementById('cdBtn'), panel=document.getElementById('cdPanel'),
+      dol=document.getElementById('cdDol'), durum=document.getElementById('cdDurum'),
+      baslik=document.getElementById('cdBaslik'), duraklat=document.getElementById('cdDuraklat');
+  var hazir = localStorage.getItem('anatomi-cevrimdisi-hazir-v22')==='1';
+  btn.textContent = '⬇ İndir ve Cihaza Kaydet'; if (hazir) root.style.display='none';
+  // Açılış süresi ölçümü: ilk/sonraki/çevrimdışı ayrı kaydedilir,
+  // panelde görünür; kaynak hazır değilse uygulama yine açılır.
+  try {
+    var acilis = Math.round(performance.now());
+    var tur = !navigator.onLine ? 'cevrimdisi' : (localStorage.getItem('anatomi-acilis-ilk') ? 'sonraki' : 'ilk');
+    localStorage.setItem('anatomi-acilis-'+tur, String(acilis));
+    if (tur==='ilk') localStorage.setItem('anatomi-acilis-ilk', String(acilis));
+    durum.textContent = 'Açılış: '+acilis+' ms ('+(tur==='cevrimdisi'?'çevrimdışı':tur)+')' +
+      ['ilk','sonraki','cevrimdisi'].map(function(k){ var v=localStorage.getItem('anatomi-acilis-'+k); return v ? ' · '+k+' '+v+' ms' : ''; }).join('');
+  } catch(e) {}
+  var paused=false, running=false;
+  document.getElementById('cdKapat').onclick=function(){ panel.hidden=true; };
+  duraklat.onclick=function(){ paused=!paused; duraklat.textContent=paused?'Devam et':'Duraklat'; };
+  function mb(b){ return (b/1e6).toFixed(1).replace('.',','); }
+  function gerekli(n){ return /^(index\.html|alan\.(js|css)|veri\.js|manifest\.webmanifest|model-kimlik\.json|ikon-|sayfalar\/|modeller\/|pdf\/|fontlar\/)/.test(n); }
+  btn.onclick = async function(){
+    panel.hidden=false; if (running) return; running=true; paused=false; duraklat.textContent='Duraklat';
+    try {
+      if (navigator.storage && navigator.storage.persist) { try{ await navigator.storage.persist(); }catch(e){} }
+      baslik.textContent='Dosya listesi alınıyor…';
+      var man = await (await fetch('./icindekiler.json')).json();
+      var files = man.files.filter(function(f){ return gerekli(f.name); });
+      var total = files.reduce(function(s,f){ return s+f.bytes; },0);
+      if (navigator.storage && navigator.storage.estimate) {
+        var est = await navigator.storage.estimate();
+        if (est.quota && est.usage!=null && est.quota-est.usage < total) {
+          baslik.textContent='Cihazda yeterli alan yok';
+          durum.textContent='Gereken '+mb(total)+' MB, boş alan '+mb(est.quota-est.usage)+' MB.';
+          running=false; return;
+        }
+      }
+      var cache = await caches.open(CACHE);
+      var done=0, doneCount=0, missing=[];
+      function goster(ek){
+        var p = total ? Math.floor(done/total*100) : 0;
+        dol.style.width=p+'%';
+        durum.textContent='%'+p+' · '+mb(done)+' / '+mb(total)+' MB · '+doneCount+'/'+files.length+' dosya'+(ek?' · '+ek:'');
+      }
+      baslik.textContent='Cihaza kaydediliyor';
+      var i=0;
+      async function worker(){
+        while (i < files.length) {
+          while (paused) { goster('duraklatıldı'); await new Promise(function(r){ setTimeout(r,300); }); }
+          var f = files[i++];
+          try {
+            var hit = await cache.match('./'+f.name);
+            if (hit && (await hit.clone().blob()).size === f.bytes) { done+=f.bytes; doneCount++; goster(); continue; }
+            var res = await fetch('./'+f.name);
+            if (!res.ok) throw new Error('http');
+            var blob = await res.clone().blob();
+            if (blob.size !== f.bytes) throw new Error('boyut');
+            await cache.put('./'+f.name, res);
+            done+=f.bytes; doneCount++; goster();
+          } catch(e) { missing.push(f.name); goster(); }
+        }
+      }
+      await Promise.all([worker(),worker(),worker(),worker()]);
+      if (missing.length === 0 && doneCount === files.length) {
+        localStorage.setItem('anatomi-cevrimdisi-hazir-v22','1');
+        baslik.textContent='Tamamlandı ✓';
+        durum.textContent='Çevrimdışı kullanım için gerekli dosyalar hazır ('+mb(total)+' MB). İnternet olmadan da açılır.';
+        dol.style.width='100%'; setTimeout(function(){ root.style.display='none'; }, 2500);
+      } else {
+        baslik.textContent=missing.length+' dosya indirilemedi';
+        durum.textContent='Bağlantı düzelince düğmeye tekrar bas; yalnızca eksikler yeniden iner.';
+        btn.textContent='⬇ Eksikleri yeniden indir';
+      }
+    } catch(e) {
+      baslik.textContent='İndirme başlatılamadı';
+      durum.textContent='Bağlantını kontrol edip tekrar dene.';
+    }
+    running=false;
+  };
+})();
+
+</script>
+</body>
+</html>

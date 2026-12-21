@@ -1,0 +1,27 @@
+ANATOMİ DERS ALANI — KAYNAK, ATIF VE LİSANSLAR
+Paket tarihi: 21 Aralık 2026 06:27
+
+SLAYTLAR VE PDF'LER
+Cemal'in ders sunumları (03 Apendiküler İskelet, 04 Systema
+Articulare, 05 Systema Musculare, 06 Boyun Kasları, 07 Alt
+Ekstremite Kasları; toplam 579 sayfa).
+
+İSKELET VE KAS MODELLERİ (modeller/iskelet.glb, modeller/kaslar.glb)
+BodyParts3D, © The Database Center for Life Science, CC BY 4.0
+(human-autonomy üzerinden; katman kimliği dosyada doğrulanır).
+
+ATLAS MODELİ (modeller/atlas.glb)
+open-anatomy-3d (anatomy-male.glb, 128 parça), CC BY 4.0.
+İçerir: BodyParts3D © The Database Center for Life Science
+(CC BY 4.0); female organs HRA/HuBMAP (CC BY 4.0);
+MakeHuman (CC0); modified by open-anatomy-3d (CC BY 4.0).
+
+BAŞ-BOYUN MODELİ (modeller/bas-boyun.glb)
+BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan
+Z-Anatomy - The open source atlas of anatomy - CC-BY-SA 4.0
+
+YAZI TİPİ
+Caveat, SIL Open Font License 1.1.
+
+3D GÖRÜNTÜLEME
+three.js, MIT License. React, MIT License.
