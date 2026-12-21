@@ -9,13 +9,35 @@
   var YOKLAMA_MS = 250;          // ogretmen yoklamasi (anlik vurgu)
   var OGRENCI_YOKLAMA_MS = 800;  // ogrenci durumu yerel kontrolu
 
+  // Oda kodu: link parametresi > localStorage > cerez.
+  // iOS ana ekran uygulamasi Safari'den ayri depolama kullanir; localStorage
+  // simgeden acilista bos olur ve manifest start_url oda parametresini
+  // tasimaz. Ancak iOS 17.2+ ana ekrana eklerken Safari cerezlerini
+  // uygulamaya kopyalar; bu yuzden kod cerezde de saklanir. Boylece ozel
+  // link Safari'de acilip ana ekrana eklenince senkron simgeden de calisir.
+  var ODA_RE = /^[A-Za-z0-9_-]{12,64}$/;
+  function cerezOku() {
+    var m = document.cookie.match(/(?:^|;\s*)anatomi-oda=([^;]*)/);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function odaSakla(kod) {
+    try { window.localStorage.setItem('anatomi-oda', kod); } catch (e) {}
+    try {
+      var yol = window.location.pathname.replace(/[^/]*$/, '') || '/';
+      document.cookie = 'anatomi-oda=' + encodeURIComponent(kod) +
+        '; max-age=31536000; path=' + yol + '; SameSite=Lax' +
+        (window.location.protocol === 'https:' ? '; Secure' : '');
+    } catch (e) {}
+  }
   var oda = null;
   try {
     var q = new URLSearchParams(window.location.search).get('oda');
-    if (q) { oda = q; window.localStorage.setItem('anatomi-oda', q); }
-    else oda = window.localStorage.getItem('anatomi-oda');
+    if (q && ODA_RE.test(q)) oda = q;
+    if (!oda) { var ls = window.localStorage.getItem('anatomi-oda'); if (ls && ODA_RE.test(ls)) oda = ls; }
+    if (!oda) { var ck = cerezOku(); if (ck && ODA_RE.test(ck)) oda = ck; }
+    if (oda) odaSakla(oda); // her acilista tazele (cerez koprusu)
   } catch (e) {}
-  if (!oda || !/^[A-Za-z0-9_-]{12,64}$/.test(oda)) return;
+  if (!oda) return;
   if (!window.__CANLI_DERS__ || !window.fetch) return;
 
   var api = window.__CANLI_DERS__;
