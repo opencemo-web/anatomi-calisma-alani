@@ -1,9 +1,9 @@
 {
  "app": "Anatomi Ders Alanı Canlı",
- "packageVersion": "v27-kapsamli-pdf-terim-kaplama",
+ "packageVersion": "v28-kapsamli-denetim-duzeltme",
  "exportedAt": "2026-12-21T12:10:56.202925Z",
  "fileCount": 605,
- "totalBytes": 120198329,
+ "totalBytes": 120198279,
  "counts": {
   "pdf": 5,
   "sayfa": 579,
@@ -26,7 +26,7 @@
   },
   {
    "name": "alan.css",
-   "bytes": 164629
+   "bytes": 164647
   },
   {
    "name": "alan.js",
@@ -42,7 +42,7 @@
   },
   {
    "name": "icindekiler.json",
-   "bytes": 36990
+   "bytes": 37002
   },
   {
    "name": "ikon-180.png",
@@ -2430,7 +2430,7 @@
   },
   {
    "name": "veri.js",
-   "bytes": 864859
+   "bytes": 864779
   }
  ]
 }
