@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/paket /tmp/acilan
-          curl -fL -o /tmp/paket/anatomi-yayin.zip "https://muse.ai/files/1461676537039243/1963356305105096/y2aoto66ox4gi0284znmwq9k/anatomi-yayin-eski.zip"
+          gh release download "$TAG" --pattern 'anatomi-yayin.zip' --dir /tmp/paket
           unzip -q /tmp/paket/anatomi-yayin.zip -d /tmp/acilan
           if [ ! -f /tmp/acilan/index.html ] && [ -f /tmp/acilan/anatomi/index.html ]; then
             mv /tmp/acilan/anatomi/* /tmp/acilan/ 2>/dev/null || true
