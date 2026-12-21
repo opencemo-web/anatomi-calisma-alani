@@ -6,7 +6,8 @@
   'use strict';
   var SUPABASE_URL = 'https://qdbcljgnwfnajpwgpcov.supabase.co';
   var PUBLISHABLE_KEY = 'sb_publishable_VbUwOZ5zAs0taoaWepwfLw_l2YL40bT';
-  var YOKLAMA_MS = 800;
+  var YOKLAMA_MS = 250;          // ogretmen yoklamasi (anlik vurgu)
+  var OGRENCI_YOKLAMA_MS = 800;  // ogrenci durumu yerel kontrolu
 
   var oda = null;
   try {
@@ -28,6 +29,9 @@
   var sonNabiz = 0;           // ogrenci nabiz yazimi (10 sn)
   var sonOgretmenDurum = null;
   var yazmaSuruyor = false, yazilacak = null;
+  var ogretmenYoklamaSuruyor = false; // ust uste istek binmesini engeller
+  var kuyrukZamanlayici = null;       // sirali terim kuyrugu zamanlayicisi
+  var kuyrukKimligi = 0;              // yeni komut eski kuyrugu iptal eder
 
   function rpc(ad, govde) {
     return window.fetch(SUPABASE_URL + '/rest/v1/rpc/' + ad, {
@@ -88,13 +92,56 @@
     });
   }
 
-  function ogretmenUygula(d) {
+  function kuyrukIptal() {
+    kuyrukKimligi++;
+    if (kuyrukZamanlayici) { window.clearTimeout(kuyrukZamanlayici); kuyrukZamanlayici = null; }
+  }
+
+  function terimUygula(term) {
     beklenenBitis = Date.now() + 5000;
-    if (d.term) {
-      api.select({ structure: String(d.term), findInPdf: true }).then(function () {
-        return durumOku();
-      }).then(function (s) { if (s) { beklenen = s; beklenenBitis = Date.now() + 5000; } })
-        .catch(function () {});
+    api.select({ structure: String(term), findInPdf: true }).then(function () {
+      return durumOku();
+    }).then(function (s) { if (s) { beklenen = s; beklenenBitis = Date.now() + 5000; } })
+      .catch(function () {});
+  }
+
+  // Sirali terim kuyrugu: ilk terim hemen, sonrakiler aralikla yanar.
+  // Uygulama kuyrugun ortasinda acilirsa gecen sureye gore dogru terimden baslar.
+  function siraUygula(d) {
+    var terimler = (d.terms || []).filter(function (t) { return typeof t === 'string' && t.trim(); }).slice(0, 100);
+    if (!terimler.length) return;
+    var aralik = Math.min(30000, Math.max(500, Number(d.aralik_ms) || 4000));
+    var kimlik = ++kuyrukKimligi;
+    var bas = 0, ilkGecikme = 0;
+    if (d.ts) {
+      var gecen = Date.now() - Number(d.ts);
+      if (gecen > aralik) {
+        bas = Math.floor(gecen / aralik);
+        if (bas >= terimler.length) return; // kuyruk coktan bitmis
+        ilkGecikme = aralik - (gecen % aralik);
+      }
+    }
+    var i = bas;
+    function adim() {
+      if (kimlik !== kuyrukKimligi) return; // yeni komut geldi, kuyruk iptal
+      terimUygula(terimler[i]);
+      i++;
+      if (i < terimler.length) kuyrukZamanlayici = window.setTimeout(adim, aralik);
+      else kuyrukZamanlayici = null;
+    }
+    if (ilkGecikme > 0) {
+      terimUygula(terimler[i]); i++;
+      if (i < terimler.length) kuyrukZamanlayici = window.setTimeout(adim, ilkGecikme);
+    } else adim();
+  }
+
+  function ogretmenUygula(d) {
+    kuyrukIptal(); // her yeni komut eski kuyrugu durdurur
+    beklenenBitis = Date.now() + 5000;
+    if (Array.isArray(d.terms) && d.terms.length) {
+      siraUygula(d);
+    } else if (d.term) {
+      terimUygula(d.term);
     } else if (d.pdf && d.page) {
       beklenen = { pdf: String(d.pdf), page: Number(d.page), focus: null };
       api.setPage({ pdf: beklenen.pdf, page: beklenen.page }).catch(function () {});
@@ -103,6 +150,8 @@
 
   // Ogretmen satirini yokla; degismisse uygula.
   function ogretmenYokla() {
+    if (ogretmenYoklamaSuruyor) return; // onceki bitmeden yeni istek yok
+    ogretmenYoklamaSuruyor = true;
     rpc('ders_durumu_oku', { p_oda: ogretmenSatiri }).then(function (d) {
       if (!d || typeof d !== 'object') return;
       var kimlik = d.seq != null ? String(d.seq) : (d.ts != null ? String(d.ts) : null);
@@ -130,10 +179,12 @@
       }
       if (oncekiSeq === null && !d.ts) return;
       ogretmenUygula(d);
-    }).catch(function () { /* sessiz: sonraki yoklamada tekrar */ });
+    }).catch(function () { /* sessiz: sonraki yoklamada tekrar */ })
+      .then(function () { ogretmenYoklamaSuruyor = false; });
   }
 
-  window.setInterval(function () { ogretmenYokla(); ogrenciYokla(); }, YOKLAMA_MS);
+  window.setInterval(ogretmenYokla, YOKLAMA_MS);
+  window.setInterval(ogrenciYokla, OGRENCI_YOKLAMA_MS);
   // iOS arka planda zamanlayicilari uyutur; one donunce hemen yokla.
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) { ogretmenYokla(); ogrenciYokla(); }

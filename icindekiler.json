@@ -1,9 +1,9 @@
 {
  "app": "Anatomi Ders Alanı Canlı",
- "packageVersion": "v30-canli-ders-duzeltme",
- "exportedAt": "2026-12-21T12:10:56.202925Z",
+ "packageVersion": "v31-anlik-senkron",
+ "exportedAt": "2026-12-21T20:44:56.830701Z",
  "fileCount": 606,
- "totalBytes": 120205558,
+ "totalBytes": 120207720,
  "counts": {
   "pdf": 5,
   "sayfa": 579,
@@ -34,7 +34,7 @@
   },
   {
    "name": "canli-ders.js",
-   "bytes": 5645
+   "bytes": 7755
   },
   {
    "name": "fontlar/caveat-latin-ext.woff2",
@@ -46,7 +46,7 @@
   },
   {
    "name": "icindekiler.json",
-   "bytes": 36991
+   "bytes": 37043
   },
   {
    "name": "ikon-180.png",
