@@ -1,0 +1,121 @@
+// Canli ders senkronu (REST yoklama). Oda kodu yoksa hicbir sey yapmaz;
+// baglanti koparsa uygulama eskisi gibi calismaya devam eder.
+// Arayuze hicbir sey eklemez, hata yazisi gostermez.
+// Durum iki ayri satirda tutulur: <oda>-ogretmen ve <oda>-ogrenci.
+(function () {
+  'use strict';
+  var SUPABASE_URL = 'https://qdbcljgnwfnajpwgpcov.supabase.co';
+  var PUBLISHABLE_KEY = 'sb_publishable_VbUwOZ5zAs0taoaWepwfLw_l2YL40bT';
+  var YOKLAMA_MS = 800;
+
+  var oda = null;
+  try {
+    var q = new URLSearchParams(window.location.search).get('oda');
+    if (q) { oda = q; window.localStorage.setItem('anatomi-oda', q); }
+    else oda = window.localStorage.getItem('anatomi-oda');
+  } catch (e) {}
+  if (!oda || !/^[A-Za-z0-9_-]{12,64}$/.test(oda)) return;
+  if (!window.__CANLI_DERS__ || !window.fetch) return;
+
+  var api = window.__CANLI_DERS__;
+  var ogretmenSatiri = oda + '-ogretmen';
+  var ogrenciSatiri = oda + '-ogrenci';
+  var sonBilinen = null;      // ogrencinin bilinen durumu {pdf,page,focus}
+  var beklenen = null;        // ogretmenden gelen, yankisi gonderilmeyecek durum
+  var beklenenBitis = 0;
+  var sonOgretmenSeq = null;  // uygulanan son ogretmen durumu kimligi
+  var ilkOkuma = true;
+  var yazmaSuruyor = false, yazilacak = null;
+
+  function rpc(ad, govde) {
+    return window.fetch(SUPABASE_URL + '/rest/v1/rpc/' + ad, {
+      method: 'POST',
+      headers: { 'apikey': PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(govde),
+      cache: 'no-store'
+    }).then(function (r) {
+      if (!r.ok) throw new Error('rpc');
+      return r.json();
+    });
+  }
+
+  function durumOku() {
+    return api.getState({ slim: true }).then(function (s) {
+      return { pdf: s.pdf, page: s.page, focus: (s.model3d && s.model3d.focus) || null };
+    }).catch(function () { return null; });
+  }
+
+  function ayni(a, b) {
+    return a && b && a.pdf === b.pdf && a.page === b.page && (a.focus || null) === (b.focus || null);
+  }
+
+  // Ogrenci durumunu kendi satirina yaz (ogretmen satirina dokunmaz).
+  function ogrenciYaz(d, event) {
+    yazilacak = { pdf: d.pdf, page: d.page, term: d.focus, event: event, ts: Date.now() };
+    if (yazmaSuruyor) return;
+    yazmaSuruyor = true;
+    (function gonder() {
+      var g = yazilacak; yazilacak = null;
+      rpc('ders_durumu_yaz', { p_oda: ogrenciSatiri, p_durum: g })
+        .catch(function () {})
+        .then(function () {
+          if (yazilacak) gonder();
+          else yazmaSuruyor = false;
+        });
+    })();
+  }
+
+  // Ogrencinin kendi sayfa/terim degisikligini yakala.
+  function ogrenciYokla() {
+    durumOku().then(function (d) {
+      if (!d) return;
+      if (!sonBilinen) {
+        sonBilinen = d;
+        ogrenciYaz(d, 'ogrenci-katildi');
+        return;
+      }
+      if (ayni(d, sonBilinen)) return;
+      var onceki = sonBilinen;
+      sonBilinen = d;
+      if (beklenen && Date.now() < beklenenBitis && ayni(d, beklenen)) return; // yanki
+      var event = (d.pdf !== onceki.pdf || d.page !== onceki.page) ? 'ogrenci-sayfa' : 'ogrenci-terim';
+      ogrenciYaz(d, event);
+    });
+  }
+
+  function ogretmenUygula(d) {
+    beklenenBitis = Date.now() + 5000;
+    if (d.term) {
+      api.select({ structure: String(d.term), findInPdf: true }).then(function () {
+        return durumOku();
+      }).then(function (s) { if (s) { beklenen = s; beklenenBitis = Date.now() + 5000; } })
+        .catch(function () {});
+    } else if (d.pdf && d.page) {
+      beklenen = { pdf: String(d.pdf), page: Number(d.page), focus: null };
+      api.setPage({ pdf: beklenen.pdf, page: beklenen.page }).catch(function () {});
+    }
+  }
+
+  // Ogretmen satirini yokla; degismisse uygula.
+  function ogretmenYokla() {
+    rpc('ders_durumu_oku', { p_oda: ogretmenSatiri }).then(function (d) {
+      if (!d || typeof d !== 'object') return;
+      var kimlik = d.seq != null ? String(d.seq) : (d.ts != null ? String(d.ts) : null);
+      if (kimlik === null || kimlik === sonOgretmenSeq) { ilkOkuma = false; return; }
+      var oncekiSeq = sonOgretmenSeq;
+      sonOgretmenSeq = kimlik;
+      if (ilkOkuma) {
+        ilkOkuma = false;
+        // Acilista yalnizca taze (son 10 dk) ogretmen durumu uygulanir;
+        // eski dersin durumu ekrani ziplatmaz.
+        if (!d.ts || Date.now() - Number(d.ts) > 10 * 60 * 1000) return;
+      }
+      if (oncekiSeq === null && !d.ts) return;
+      ogretmenUygula(d);
+    }).catch(function () { /* sessiz: sonraki yoklamada tekrar */ });
+  }
+
+  window.setInterval(function () { ogretmenYokla(); ogrenciYokla(); }, YOKLAMA_MS);
+  ogretmenYokla();
+  ogrenciYokla();
+})();

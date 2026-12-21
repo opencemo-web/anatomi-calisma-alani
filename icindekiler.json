@@ -1,9 +1,9 @@
 {
  "app": "Anatomi Ders Alanı Canlı",
- "packageVersion": "v28-kapsamli-denetim-duzeltme",
- "exportedAt": "2026-12-21T12:10:56.202925Z",
- "fileCount": 605,
- "totalBytes": 120198279,
+ "packageVersion": "v29-canli-ders",
+ "exportedAt": "2026-12-21T19:44:56.451Z",
+ "fileCount": 606,
+ "totalBytes": 120204091,
  "counts": {
   "pdf": 5,
   "sayfa": 579,
@@ -17,20 +17,16 @@
    "bytes": 0
   },
   {
-   "name": "OKU-BENI.txt",
-   "bytes": 2584
-  },
-  {
-   "name": "README.md",
-   "bytes": 2714
-  },
-  {
    "name": "alan.css",
    "bytes": 164647
   },
   {
    "name": "alan.js",
-   "bytes": 1657342
+   "bytes": 1657875
+  },
+  {
+   "name": "canli-ders.js",
+   "bytes": 4583
   },
   {
    "name": "fontlar/caveat-latin-ext.woff2",
@@ -42,7 +38,7 @@
   },
   {
    "name": "icindekiler.json",
-   "bytes": 37002
+   "bytes": 37037
   },
   {
    "name": "ikon-180.png",
@@ -58,7 +54,7 @@
   },
   {
    "name": "index.html",
-   "bytes": 7709
+   "bytes": 7843
   },
   {
    "name": "lisanslar.txt",
@@ -89,6 +85,10 @@
    "bytes": 7639896
   },
   {
+   "name": "OKU-BENI.txt",
+   "bytes": 2584
+  },
+  {
    "name": "pdf/03-Apendikuler-Iskelet.pdf",
    "bytes": 3528234
   },
@@ -107,6 +107,10 @@
   {
    "name": "pdf/07-Alt-Ekstremite-Kaslari.pdf",
    "bytes": 3373712
+  },
+  {
+   "name": "README.md",
+   "bytes": 2714
   },
   {
    "name": "sayfalar/03-01.jpg",
@@ -2426,7 +2430,7 @@
   },
   {
    "name": "sw.js",
-   "bytes": 1050
+   "bytes": 1577
   },
   {
    "name": "veri.js",
