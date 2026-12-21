@@ -25,6 +25,11 @@ html,body{margin:0;padding:0;background:#05080f;overscroll-behavior:none}
 #cdDurum{margin-top:8px;font-size:13.5px;line-height:1.45;color:#93a5c4;font-variant-numeric:tabular-nums}
 #cdDugmeler{display:flex;gap:8px;margin-top:12px}
 #cdDugmeler button{flex:1;min-height:42px;border-radius:12px;border:1px solid #22345c;background:#111c33;color:#eef3ff;font-size:14px;font-weight:600}
+
+html,body{height:100dvh;overflow:hidden}
+#kok{height:100dvh;max-width:430px;margin:0 auto;padding-top:calc(env(safe-area-inset-top,47px) + 6px);box-sizing:border-box}
+@media (max-width:430px){#kok{max-width:100vw}}
+.pdf-controls{padding-bottom:calc(6px + env(safe-area-inset-bottom,34px))}
 </style>
 </head>
 <body>
@@ -36,7 +41,7 @@ html,body{margin:0;padding:0;background:#05080f;overscroll-behavior:none}
 
 (function(){
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function(){});
-  var CACHE = 'anatomi-cevrimdisi-v22';
+  var CACHE = 'anatomi-cevrimdisi-v23';
   var root = document.getElementById('cevrimdisi');
   if (!root || !('caches' in window)) return;
   root.innerHTML = '<button id="cdBtn" type="button"></button><div id="cdPanel" hidden>' +
@@ -47,7 +52,7 @@ html,body{margin:0;padding:0;background:#05080f;overscroll-behavior:none}
   var btn=document.getElementById('cdBtn'), panel=document.getElementById('cdPanel'),
       dol=document.getElementById('cdDol'), durum=document.getElementById('cdDurum'),
       baslik=document.getElementById('cdBaslik'), duraklat=document.getElementById('cdDuraklat');
-  var hazir = localStorage.getItem('anatomi-cevrimdisi-hazir-v22')==='1';
+  var hazir = localStorage.getItem('anatomi-cevrimdisi-hazir-v23')==='1';
   btn.textContent = '⬇ İndir ve Cihaza Kaydet'; if (hazir) root.style.display='none';
   // Açılış süresi ölçümü: ilk/sonraki/çevrimdışı ayrı kaydedilir,
   // panelde görünür; kaynak hazır değilse uygulama yine açılır.
@@ -107,7 +112,7 @@ html,body{margin:0;padding:0;background:#05080f;overscroll-behavior:none}
       }
       await Promise.all([worker(),worker(),worker(),worker()]);
       if (missing.length === 0 && doneCount === files.length) {
-        localStorage.setItem('anatomi-cevrimdisi-hazir-v22','1');
+        localStorage.setItem('anatomi-cevrimdisi-hazir-v23','1');
         baslik.textContent='Tamamlandı ✓';
         durum.textContent='Çevrimdışı kullanım için gerekli dosyalar hazır ('+mb(total)+' MB). İnternet olmadan da açılır.';
         dol.style.width='100%'; setTimeout(function(){ root.style.display='none'; }, 2500);

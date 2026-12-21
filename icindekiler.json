@@ -1,9 +1,9 @@
 {
   "app": "Anatomi Ders Alanı Canlı",
-  "packageVersion": "v22-yayin-ana-ekran",
+  "packageVersion": "v23-iphone12pro",
   "exportedAt": "2026-12-21T06:27:35.912Z",
   "fileCount": 605,
-  "totalBytes": 120462365,
+  "totalBytes": 120148648,
   "counts": {
     "pdf": 5,
     "sayfa": 579,
@@ -34,19 +34,19 @@
     },
     {
       "name": "ikon-180.png",
-      "bytes": 36931
+      "bytes": 3158
     },
     {
       "name": "ikon-192.png",
-      "bytes": 41604
+      "bytes": 3496
     },
     {
       "name": "ikon-512.png",
-      "bytes": 251740
+      "bytes": 9613
     },
     {
       "name": "index.html",
-      "bytes": 7418
+      "bytes": 7709
     },
     {
       "name": "lisanslar.txt",
