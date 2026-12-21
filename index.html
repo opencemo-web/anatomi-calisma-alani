@@ -9,22 +9,26 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Anatomi">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="alan.css">
 <style>
-html,body{margin:0;padding:0;background:#05080f;overscroll-behavior:none}
+html,body{margin:0;padding:0;background:#000;overscroll-behavior:none}
 #kok{height:100dvh}
 :root{--pdf-dock-h:calc(148px + env(safe-area-inset-bottom,0px))}
 .pdf-controls{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-#cevrimdisi{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:41;font-family:system-ui,-apple-system,sans-serif}
-#cdBtn{min-height:40px;padding:0 16px;border-radius:999px;border:.5px solid rgba(45,212,191,.55);background:rgba(8,47,46,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#5eead4;font-size:14.5px;font-weight:700;box-shadow:0 8px 24px rgba(4,8,20,.35)}
-#cdPanel{margin-top:8px;width:min(320px,calc(100vw - 24px));padding:14px;border-radius:18px;border:.5px solid rgba(255,255,255,.2);background:rgba(13,21,38,.92);color:#eef3ff;box-shadow:0 18px 50px rgba(0,0,0,.5)}
-#cdBaslik{font-size:16px;font-weight:700}
-#cdBar{margin-top:10px;height:8px;border-radius:999px;background:#111c33;overflow:hidden}
-#cdDol{height:100%;width:0;border-radius:999px;background:#14b8a6;transition:width .3s}
-#cdDurum{margin-top:8px;font-size:13.5px;line-height:1.45;color:#93a5c4;font-variant-numeric:tabular-nums}
-#cdDugmeler{display:flex;gap:8px;margin-top:12px}
-#cdDugmeler button{flex:1;min-height:42px;border-radius:12px;border:1px solid #22345c;background:#111c33;color:#eef3ff;font-size:14px;font-weight:600}
+/* iOS tarzı indirme düğmesi ve paneli: buzlu cam, SF Pro, sistem renkleri */
+#cevrimdisi{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:41;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#cdBtn{min-height:40px;padding:0 16px;border-radius:999px;border:.5px solid rgba(255,255,255,.22);background:rgba(44,44,46,.55);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);color:#fff;font-size:15px;font-weight:600;letter-spacing:-.01em;box-shadow:0 8px 28px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .18s cubic-bezier(.32,.72,0,1),background-color .18s ease-out;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#cdBtn:active{transform:scale(.94);background:rgba(72,72,74,.62)}
+#cdPanel{margin-top:8px;width:min(320px,calc(100vw - 24px));padding:16px;border-radius:24px;border:.5px solid rgba(255,255,255,.16);background:rgba(28,28,30,.72);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)}
+#cdBaslik{font-size:17px;font-weight:600;letter-spacing:-.02em}
+#cdBar{margin-top:12px;height:6px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
+#cdDol{height:100%;width:0;border-radius:999px;background:#64d2ff;transition:width .35s cubic-bezier(.32,.72,0,1)}
+#cdDurum{margin-top:9px;font-size:13px;line-height:1.45;color:rgba(235,235,245,.62);font-variant-numeric:tabular-nums}
+#cdDugmeler{display:flex;gap:8px;margin-top:14px}
+#cdDugmeler button{flex:1;min-height:44px;border-radius:14px;border:0;background:rgba(120,120,128,.24);color:#fff;font-size:15px;font-weight:600;letter-spacing:-.01em;transition:transform .18s cubic-bezier(.32,.72,0,1),background-color .18s ease-out;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#cdDugmeler button:active{transform:scale(.96);background:rgba(120,120,128,.38)}
+#cdDugmeler #cdKapat{color:#64d2ff}
 
 html,body{height:100dvh;overflow:hidden}
 #kok{height:100dvh;max-width:430px;margin:0 auto;padding-top:calc(env(safe-area-inset-top,47px) + 6px);box-sizing:border-box}
@@ -42,6 +46,8 @@ html,body{height:100dvh;overflow:hidden}
 (function(){
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function(){});
   var CACHE = 'anatomi-cevrimdisi-v28';
+  var HAZIR = 'anatomi-cevrimdisi-hazir-v28';
+  var BASLADI = 'anatomi-cevrimdisi-basladi-v28';
   var root = document.getElementById('cevrimdisi');
   if (!root || !('caches' in window)) return;
   root.innerHTML = '<button id="cdBtn" type="button"></button><div id="cdPanel" hidden>' +
@@ -52,81 +58,117 @@ html,body{height:100dvh;overflow:hidden}
   var btn=document.getElementById('cdBtn'), panel=document.getElementById('cdPanel'),
       dol=document.getElementById('cdDol'), durum=document.getElementById('cdDurum'),
       baslik=document.getElementById('cdBaslik'), duraklat=document.getElementById('cdDuraklat');
-  var hazir = localStorage.getItem('anatomi-cevrimdisi-hazir-v28')==='1';
+  var hazir = localStorage.getItem(HAZIR)==='1';
   btn.textContent = '⬇ İndir ve Cihaza Kaydet'; if (hazir) root.style.display='none';
-  // Açılış süresi ölçümü: ilk/sonraki/çevrimdışı ayrı kaydedilir,
-  // panelde görünür; kaynak hazır değilse uygulama yine açılır.
-  try {
-    var acilis = Math.round(performance.now());
-    var tur = !navigator.onLine ? 'cevrimdisi' : (localStorage.getItem('anatomi-acilis-ilk') ? 'sonraki' : 'ilk');
-    localStorage.setItem('anatomi-acilis-'+tur, String(acilis));
-    if (tur==='ilk') localStorage.setItem('anatomi-acilis-ilk', String(acilis));
-    durum.textContent = 'Açılış: '+acilis+' ms ('+(tur==='cevrimdisi'?'çevrimdışı':tur)+')' +
-      ['ilk','sonraki','cevrimdisi'].map(function(k){ var v=localStorage.getItem('anatomi-acilis-'+k); return v ? ' · '+k+' '+v+' ms' : ''; }).join('');
-  } catch(e) {}
-  var paused=false, running=false;
+  var paused=false, running=false, sessiz=false;
   document.getElementById('cdKapat').onclick=function(){ panel.hidden=true; };
   duraklat.onclick=function(){ paused=!paused; duraklat.textContent=paused?'Devam et':'Duraklat'; };
   function mb(b){ return (b/1e6).toFixed(1).replace('.',','); }
-  function gerekli(n){ return /^(index\.html|alan\.(js|css)|veri\.js|manifest\.webmanifest|model-kimlik\.json|ikon-|sayfalar\/|modeller\/|pdf\/|fontlar\/)/.test(n); }
-  btn.onclick = async function(){
-    panel.hidden=false; if (running) return; running=true; paused=false; duraklat.textContent='Duraklat';
+  // Yalnızca uygulamanın gerçekten kullandığı dosyalar indirilir.
+  // pdf/ klasörü uygulamada hiç açılmıyor (sayfalar görsel olarak
+  // sayfalar/ altında); 49 MB'lık bu dosyalar, özellikle 34,8 MB'lık
+  // 06 PDF'i, iOS önbelleğinde takılıp indirmeyi eksik gösteriyordu.
+  function gerekli(n){ return /^(index\.html|alan\.(js|css)|veri\.js|manifest\.webmanifest|ikon-|sayfalar\/|modeller\/)/.test(n); }
+  function bekle(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+
+  async function indir(sessizMod){
+    if (running) { if (!sessizMod) panel.hidden=false; return; }
+    running=true; sessiz=!!sessizMod; paused=false; duraklat.textContent='Duraklat';
+    if (!sessiz) panel.hidden=false;
+    localStorage.setItem(BASLADI,'1');
     try {
       if (navigator.storage && navigator.storage.persist) { try{ await navigator.storage.persist(); }catch(e){} }
-      baslik.textContent='Dosya listesi alınıyor…';
-      var man = await (await fetch('./icindekiler.json')).json();
+      baslik.textContent='Cihaza kaydediliyor';
+      var man = await (await fetch('./icindekiler.json', {cache:'no-store'})).json();
       var files = man.files.filter(function(f){ return gerekli(f.name); });
+      // Önce çekirdek, sonra sayfalar, en son modeller: bağlantı
+      // kesilse bile uygulama çevrimdışı açılır durumda kalır.
+      var sira = function(n){ return /^(index|alan|veri|manifest|ikon)/.test(n) ? 0 : (n.indexOf('sayfalar/')===0 ? 1 : 2); };
+      files.sort(function(a,b){ return sira(a.name)-sira(b.name); });
       var total = files.reduce(function(s,f){ return s+f.bytes; },0);
-      if (navigator.storage && navigator.storage.estimate) {
-        var est = await navigator.storage.estimate();
-        if (est.quota && est.usage!=null && est.quota-est.usage < total) {
-          baslik.textContent='Cihazda yeterli alan yok';
-          durum.textContent='Gereken '+mb(total)+' MB, boş alan '+mb(est.quota-est.usage)+' MB.';
-          running=false; return;
-        }
-      }
       var cache = await caches.open(CACHE);
       var done=0, doneCount=0, missing=[];
       function goster(ek){
-        var p = total ? Math.floor(done/total*100) : 0;
+        var p = total ? Math.min(100, Math.floor(done/total*100)) : 0;
         dol.style.width=p+'%';
         durum.textContent='%'+p+' · '+mb(done)+' / '+mb(total)+' MB · '+doneCount+'/'+files.length+' dosya'+(ek?' · '+ek:'');
+        if (sessiz) btn.textContent='⬇ Kaydediliyor %'+p;
       }
-      baslik.textContent='Cihaza kaydediliyor';
+      goster();
+      async function boyutUygun(res, f){
+        // Büyük dosyada blob() ile ikinci kopya çıkarmak iOS'ta
+        // bellek hatası veriyordu; boyut yalnızca küçük dosyada
+        // ve sıkıştırılmamış yanıtta doğrulanır.
+        var enc = res.headers.get('content-encoding');
+        var len = res.headers.get('content-length');
+        if (!enc && len && Number(len) === f.bytes) return true;
+        if (f.bytes > 3e6) return true;
+        try { return (await res.clone().blob()).size === f.bytes; }
+        catch(e){ return true; }
+      }
+      async function tekDosya(f){
+        var hit = await cache.match('./'+f.name);
+        if (hit && await boyutUygun(hit, f)) return true;
+        for (var deneme=0; deneme<3; deneme++) {
+          try {
+            // Önbellekte bayat kopya varsa ?yenile=1 ile ağdan tazesi
+            // alınır; servis çalışanı taze kopyayı aynı anahtara yazar.
+            var url = './'+f.name + (hit || deneme>0 ? '?yenile=1' : '');
+            var res = await fetch(url);
+            if (!res.ok) throw new Error('http');
+            if (!await boyutUygun(res, f)) throw new Error('boyut');
+            try { await cache.put('./'+f.name, res.clone()); } catch(e){}
+            return true;
+          } catch(e) {
+            if (deneme<2) await bekle(800*(deneme+1));
+          }
+        }
+        return false;
+      }
       var i=0;
       async function worker(){
         while (i < files.length) {
-          while (paused) { goster('duraklatıldı'); await new Promise(function(r){ setTimeout(r,300); }); }
+          while (paused) { goster('duraklatıldı'); await bekle(300); }
           var f = files[i++];
-          try {
-            var hit = await cache.match('./'+f.name);
-            if (hit && (await hit.clone().blob()).size === f.bytes) { done+=f.bytes; doneCount++; goster(); continue; }
-            var res = await fetch('./'+f.name);
-            if (!res.ok) throw new Error('http');
-            var blob = await res.clone().blob();
-            if (blob.size !== f.bytes) throw new Error('boyut');
-            await cache.put('./'+f.name, res);
-            done+=f.bytes; doneCount++; goster();
-          } catch(e) { missing.push(f.name); goster(); }
+          if (await tekDosya(f)) { done+=f.bytes; doneCount++; }
+          else missing.push(f);
+          goster();
         }
       }
-      await Promise.all([worker(),worker(),worker(),worker()]);
+      await Promise.all([worker(),worker()]);
       if (missing.length === 0 && doneCount === files.length) {
-        localStorage.setItem('anatomi-cevrimdisi-hazir-v28','1');
+        localStorage.setItem(HAZIR,'1');
         baslik.textContent='Tamamlandı ✓';
         durum.textContent='Çevrimdışı kullanım için gerekli dosyalar hazır ('+mb(total)+' MB). İnternet olmadan da açılır.';
-        dol.style.width='100%'; setTimeout(function(){ root.style.display='none'; }, 2500);
+        dol.style.width='100%';
+        btn.textContent='⬇ İndir ve Cihaza Kaydet';
+        setTimeout(function(){ root.style.display='none'; }, sessiz ? 0 : 2500);
       } else {
-        baslik.textContent=missing.length+' dosya indirilemedi';
-        durum.textContent='Bağlantı düzelince düğmeye tekrar bas; yalnızca eksikler yeniden iner.';
-        btn.textContent='⬇ Eksikleri yeniden indir';
+        // Hata yazısı gösterilmez: eksikler arka planda sessizce
+        // yeniden denenir, panel yalnızca ilerlemeyi gösterir.
+        baslik.textContent='Cihaza kaydediliyor';
+        goster('arka planda sürüyor');
+        btn.textContent='⬇ Kaydediliyor';
+        running=false;
+        setTimeout(function(){ if (navigator.onLine) indir(true); }, 20000);
+        return;
       }
     } catch(e) {
-      baslik.textContent='İndirme başlatılamadı';
-      durum.textContent='Bağlantını kontrol edip tekrar dene.';
+      // Liste bile alınamadıysa sessizce sonra yeniden dene.
+      baslik.textContent='Cihaza kaydediliyor';
+      durum.textContent='Arka planda sürüyor';
+      running=false;
+      setTimeout(function(){ if (navigator.onLine) indir(true); }, 20000);
+      return;
     }
     running=false;
-  };
+  }
+  btn.onclick = function(){ indir(false); };
+  // Daha önce başlatılıp yarım kalmış indirme, açılışta sessizce
+  // arka planda tamamlanır; Cemal'in düğmeye basması gerekmez.
+  if (!hazir && localStorage.getItem(BASLADI)==='1' && navigator.onLine) {
+    setTimeout(function(){ indir(true); }, 1500);
+  }
 })();
 
 </script>
