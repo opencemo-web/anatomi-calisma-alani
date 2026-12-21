@@ -1,9 +1,9 @@
 {
   "app": "Anatomi Ders Alanı Canlı",
-  "packageVersion": "v24-beyaz-kemik-logo",
-  "exportedAt": "2026-12-21T06:27:35.912Z",
+  "packageVersion": "v25-hassas-terim-yumusak-kaplama",
+  "exportedAt": "2026-12-21T11:25:55.339228Z",
   "fileCount": 605,
-  "totalBytes": 120159225,
+  "totalBytes": 120202317,
   "counts": {
     "pdf": 5,
     "sayfa": 579,
@@ -17,12 +17,20 @@
       "bytes": 0
     },
     {
+      "name": "OKU-BENI.txt",
+      "bytes": 2584
+    },
+    {
+      "name": "README.md",
+      "bytes": 2714
+    },
+    {
       "name": "alan.css",
-      "bytes": 164556
+      "bytes": 164629
     },
     {
       "name": "alan.js",
-      "bytes": 1657269
+      "bytes": 1657284
     },
     {
       "name": "fontlar/caveat-latin-ext.woff2",
@@ -77,10 +85,6 @@
       "bytes": 7639896
     },
     {
-      "name": "OKU-BENI.txt",
-      "bytes": 2584
-    },
-    {
       "name": "pdf/03-Apendikuler-Iskelet.pdf",
       "bytes": 3528234
     },
@@ -99,10 +103,6 @@
     {
       "name": "pdf/07-Alt-Ekstremite-Kaslari.pdf",
       "bytes": 3373712
-    },
-    {
-      "name": "README.md",
-      "bytes": 2714
     },
     {
       "name": "sayfalar/03-01.jpg",
